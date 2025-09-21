@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="welcome-section">
+    <h2>Bem-vindo Aventureiro!</h2>
+    <p>Crie seu personagem para o mundo de Old Dragon RPG</p>
+    
+    <div class="mode-selection">
+        <h3>Escolha o Modo de Criação:</h3>
+        
+        <div class="mode-cards">
+            <div class="mode-card">
+                <h4>🐉 Modo Clássico</h4>
+                <p>Role os dados 3D6 para cada atributo na ordem tradicional</p>
+                <a href="{{ url_for('form_criacao') }}?modo=classico" class="btn btn-primary">Selecionar</a>
+            </div>
+            
+            <div class="mode-card">
+                <h4>⚔️ Modo Aventureiro</h4>
+                <p>Role 3D6 e escolha qual atributo receberá cada resultado</p>
+                <a href="{{ url_for('form_criacao') }}?modo=aventureiro" class="btn btn-primary">Selecionar</a>
+            </div>
+            
+            <div class="mode-card">
+                <h4>🛡️ Modo Heróico</h4>
+                <p>Role 7 vezes 3D6 e escolha os 6 melhores resultados</p>
+                <a href="{{ url_for('form_criacao') }}?modo=heroico" class="btn btn-primary">Selecionar</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

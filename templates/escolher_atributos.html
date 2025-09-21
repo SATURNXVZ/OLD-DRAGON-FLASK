@@ -1,0 +1,292 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="creation-form">
+    <h2>Escolher Atributos - Modo {{ modo|title }}</h2>
+    
+    <div class="alert alert-info">
+        <h4>Valores Sorteados:</h4>
+        <div class="valores-sorteados">
+            {% for valor in valores %}
+            <span class="valor-dado">{{ valor }}</span>
+            {% endfor %}
+        </div>
+        
+        {% if modo == 'heroico' and valores|length == 7 %}
+        <p><strong>Modo Heróico:</strong> Você rolou 7 valores, mas deve escolher apenas 6 para usar.</p>
+        {% endif %}
+    </div>
+    
+    <form method="POST" action="{{ url_for('processar_escolha_atributos') }}" id="atributos-form">
+        <input type="hidden" name="modo" value="{{ modo }}">
+        
+        <div id="error-message" class="error-message" style="display: none;">
+            ⚠️ <span id="error-text"></span>
+        </div>
+        
+        <div class="atributos-grid">
+            <div class="atributo-item">
+                <label for="forca">Força:</label>
+                <select id="forca" name="forca" class="form-select" required>
+                    <option value="">Selecione um valor...</option>
+                    {% for valor in valores %}
+                        <option value="{{ valor }}">{{ valor }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="atributo-item">
+                <label for="destreza">Destreza:</label>
+                <select id="destreza" name="destreza" class="form-select" required>
+                    <option value="">Selecione um valor...</option>
+                    {% for valor in valores %}
+                    <option value="{{ valor }}">{{ valor }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="atributo-item">
+                <label for="constituicao">Constituição:</label>
+                <select id="constituicao" name="constituicao" class="form-select" required>
+                    <option value="">Selecione um valor...</option>
+                    {% for valor in valores %}
+                    <option value="{{ valor }}">{{ valor }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="atributo-item">
+                <label for="inteligencia">Inteligência:</label>
+                <select id="inteligencia" name="inteligencia" class="form-select" required>
+                    <option value="">Selecione um valor...</option>
+                    {% for valor in valores %}
+                    <option value="{{ valor }}">{{ valor }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="atributo-item">
+                <label for="sabedoria">Sabedoria:</label>
+                <select id="sabedoria" name="sabedoria" class="form-select" required>
+                    <option value="">Selecione um valor...</option>
+                    {% for valor in valores %}
+                    <option value="{{ valor }}">{{ valor }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="atributo-item">
+                <label for="carisma">Carisma:</label>
+                <select id="carisma" name="carisma" class="form-select" required>
+                    <option value="">Selecione um valor...</option>
+                    {% for valor in valores %}
+                    <option value="{{ valor }}">{{ valor }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+        
+        <div class="form-actions">
+            <button type="submit" class="btn btn-success" id="submit-btn">Finalizar Personagem</button>
+            <a href="{{ url_for('form_criacao') }}" class="btn btn-secondary">Voltar</a>
+        </div>
+    </form>
+</div>
+
+<style>
+.valores-sorteados {
+    display: flex;
+    gap: 10px;
+    margin: 10px 0;
+}
+
+.valor-dado {
+    background: #007bff;
+    color: white;
+    padding: 10px 15px;
+    border-radius: 5px;
+    font-weight: bold;
+    font-size: 1.2em;
+}
+
+.atributos-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+    margin: 20px 0;
+}
+
+.atributo-item {
+    background: #f8f9fa;
+    padding: 15px;
+    border-radius: 5px;
+    border-left: 4px solid #007bff;
+}
+
+.error-message {
+    color: #dc3545;
+    font-weight: bold;
+    padding: 10px;
+    background-color: #fff5f5;
+    border: 1px solid #dc3545;
+    border-radius: 5px;
+    margin: 10px 0;
+    display: none;
+}
+
+.select-error {
+    border-color: #dc3545 !important;
+    background-color: #fff5f5 !important;
+}
+
+.select-success {
+    border-color: #28a745 !important;
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const selects = document.querySelectorAll('select');
+    const form = document.getElementById('atributos-form');
+    const submitBtn = document.getElementById('submit-btn');
+    const errorDiv = document.getElementById('error-message');
+    const errorText = document.getElementById('error-text');
+    
+    // Criar IDs únicos para cada valor disponível
+    const valoresComIds = [];
+    let idCounter = 1;
+    
+    // Pegar todos os valores das opções (incluindo duplicados)
+    const options = document.querySelectorAll('#forca option[value]');
+    options.forEach(option => {
+        if (option.value && !isNaN(option.value)) {
+            valoresComIds.push({
+                id: idCounter++,
+                value: option.value,
+                text: option.textContent
+            });
+        }
+    });
+
+    // Adicionar IDs únicos a todas as opções de todos os selects
+    selects.forEach(select => {
+        const options = select.querySelectorAll('option[value]');
+        let optionId = 1;
+        
+        options.forEach(option => {
+            if (option.value && !isNaN(option.value)) {
+                option.setAttribute('data-id', optionId++);
+            }
+        });
+    });
+
+    // Função para mostrar erro
+    function mostrarErro(mensagem) {
+        errorText.textContent = mensagem;
+        errorDiv.style.display = 'block';
+    }
+    
+    // Função para esconder erro
+    function esconderErro() {
+        errorDiv.style.display = 'none';
+    }
+    
+    // Função para verificar se todos os campos estão preenchidos
+    function verificarFormulario() {
+        let todosPreenchidos = true;
+        
+        selects.forEach(select => {
+            if (!select.value) {
+                todosPreenchidos = false;
+                select.classList.add('select-error');
+                select.classList.remove('select-success');
+            } else {
+                select.classList.remove('select-error');
+                select.classList.add('select-success');
+            }
+        });
+        
+        return todosPreenchidos;
+    }
+    
+    // Função para atualizar as opções disponíveis em todos os selects
+    function atualizarOpcoes() {
+        // Coletar todos os IDs dos valores atualmente selecionados
+        const idsSelecionados = new Set();
+        selects.forEach(select => {
+            const selectedOption = select.options[select.selectedIndex];
+            if (selectedOption && selectedOption.hasAttribute('data-id')) {
+                idsSelecionados.add(selectedOption.getAttribute('data-id'));
+            }
+        });
+        
+        // Atualizar cada select
+        selects.forEach(select => {
+            const selectedOption = select.options[select.selectedIndex];
+            const currentId = selectedOption ? selectedOption.getAttribute('data-id') : null;
+            const options = select.querySelectorAll('option[data-id]');
+            
+            // Primeiro, reabilitar todas as opções
+            options.forEach(option => {
+                option.disabled = false;
+                option.style.display = '';
+            });
+            
+            // Depois, desabilitar os valores já selecionados em outros selects
+            options.forEach(option => {
+                const optionId = option.getAttribute('data-id');
+                if (optionId && optionId !== currentId && idsSelecionados.has(optionId)) {
+                    option.disabled = true;
+                    option.style.display = 'none';
+                }
+            });
+        });
+        
+        // Verificar se o formulário está completo
+        const formValido = verificarFormulario();
+        submitBtn.disabled = !formValido;
+        
+        // Esconder mensagens de erro se estiver válido
+        if (formValido) {
+            esconderErro();
+        }
+    }
+    
+    // Adicionar event listener a cada select
+    selects.forEach(select => {
+        select.addEventListener('change', function() {
+            atualizarOpcoes();
+        });
+    });
+    
+    // Validar formulário antes de enviar
+    form.addEventListener('submit', function(e) {
+        if (!verificarFormulario()) {
+            e.preventDefault();
+            mostrarErro('Por favor, preencha todos os atributos!');
+            return;
+        }
+        
+        // Coletar todos os valores selecionados para enviar ao servidor
+        const valoresSelecionados = [];
+        selects.forEach(select => {
+            if (select.value) {
+                valoresSelecionados.push(parseInt(select.value));
+            }
+        });
+        
+        // Verificar se há valores duplicados (não deveria acontecer, mas é uma segurança)
+        /*const valoresUnicos = new Set(valoresSelecionados);
+        if (valoresSelecionados.length !== valoresUnicos.size) {
+            e.preventDefault();
+            mostrarErro('Erro: Valores duplicados detectados. Por favor, recarregue a página e tente novamente.');
+            return;
+        }*/
+    });
+    
+    // Inicializar
+    atualizarOpcoes();
+});
+</script>
+
+{% endblock %}

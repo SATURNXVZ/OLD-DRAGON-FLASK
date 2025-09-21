@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="result-section">
+    <h2>Personagem Criado com Sucesso! 🎉</h2>
+    
+    <div class="character-sheet">
+        <div class="character-header">
+            <h3>{{ personagem.nome }}</h3>
+            <p>{{ personagem.race }} {{ personagem.classe }}</p>
+        </div>
+        
+        <div class="character-stats">
+            <h4>Atributos</h4>
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <span class="stat-label">Força</span>
+                    <span class="stat-value">{{ personagem.forca }}</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Destreza</span>
+                    <span class="stat-value">{{ personagem.destreza }}</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Constituição</span>
+                    <span class="stat-value">{{ personagem.constituicao }}</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Inteligência</span>
+                    <span class="stat-value">{{ personagem.inteligencia }}</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Sabedoria</span>
+                    <span class="stat-value">{{ personagem.sabedoria }}</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Carisma</span>
+                    <span class="stat-value">{{ personagem.carisma }}</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="character-details">
+            <div class="detail-section">
+                <h4>Informações da Raça</h4>
+                <p><strong>Movimento:</strong> {{ personagem.mov }} metros</p>
+                <p><strong>Infravisão:</strong> {{ personagem.infra }} metros</p>
+                <p><strong>Alinhamento:</strong> {{ personagem.alin }}</p>
+                <p><strong>Habilidade Racial:</strong> {{ personagem.habilidade }}</p>
+            </div>
+            
+            <div class="detail-section">
+                <h4>Informações da Classe</h4>
+                <p><strong>Habilidades de Classe:</strong> {{ personagem.habilidades_classe }}</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="action-buttons">
+        <a href="{{ url_for('form_criacao') }}?modo={{ request.args.get('modo', 'classico') }}" class="btn btn-primary">
+            Criar Outro Personagem
+        </a>
+        <a href="{{ url_for('index') }}" class="btn btn-secondary">Voltar ao Início</a>
+        <button onclick="window.print()" class="btn btn-info">Imprimir Ficha</button>
+    </div>
+</div>
+{% endblock %}

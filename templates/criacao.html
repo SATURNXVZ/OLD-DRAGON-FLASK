@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="creation-form">
+    <h2>Criar Personagem - Modo {{ modo|title }}</h2>
+    
+    <form method="POST" action="{{ url_for('criar_personagem') }}">
+        <input type="hidden" name="modo" value="{{ modo }}">
+        
+        <div class="form-group">
+            <label for="nome">Nome do Personagem:</label>
+            <input type="text" id="nome" name="nome" required class="form-input">
+        </div>
+        
+        <div class="form-group">
+            <label for="raca">Raça:</label>
+            <select id="raca" name="raca" required class="form-select">
+                <option value="">Selecione uma raça...</option>
+                {% for raca in racas %}
+                <option value="{{ raca.id }}">{{ raca.nome }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        
+        <div class="form-group">
+            <label for="classe">Classe:</label>
+            <select id="classe" name="classe" required class="form-select">
+                <option value="">Selecione uma classe...</option>
+                {% for classe in classes %}
+                <option value="{{ classe.id }}">{{ classe.nome }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        
+        <div class="form-actions">
+            <button type="submit" class="btn btn-success">Criar Personagem</button>
+            <a href="{{ url_for('index') }}" class="btn btn-secondary">Voltar</a>
+        </div>
+    </form>
+</div>
+{% endblock %}
